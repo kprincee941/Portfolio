@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio</title>
+    <style>
+        :root {
+            --bg-color: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-main: #111827;
+            --text-secondary: #4B5563;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* --- TOP SECTION (PROFILE & ABOUT) --- */
+        .profile-section {
+            display: flex;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 50px;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .profile-left {
+            flex-shrink: 0;
+            width: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profile-left img {
+            max-width: 100%;
+            max-height: 250px;
+            /* Keeps original aspect ratio, no stretching/cropping */
+            object-fit: contain;
+            display: none;
+            /* Hidden until loaded */
+        }
+
+        .profile-right {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .about-me {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            white-space: pre-wrap;
+            /* Preserves line breaks from admin text */
+        }
+
+        /* --- INSTAGRAM SECTION --- */
+        .instagram-section {
+            margin-top: 10px;
+        }
+
+        .instagram-link {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .instagram-link:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .instagram-link img {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+            display: none;
+            /* Hidden until loaded */
+        }
+
+        /* --- PORTFOLIO GALLERY SECTION --- */
+        .gallery-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        .portfolio-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .gallery-item {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 350px;
+            /* Keeps original aspect ratio, no stretching/cropping */
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: #f3f4f6;
+            /* Subtle background for images with transparency or strange aspect ratios */
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 768px) {
+            .profile-section {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px 20px;
+            }
+
+            .profile-left {
+                width: 100%;
+            }
+
+            .profile-left img {
+                max-height: 200px;
+            }
+
+            .portfolio-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- TOP SECTION: Profile Logo, About Me & Instagram -->
+        <div class="profile-section">
+            <div class="profile-left">
+                <img id="profileLogo" src="" alt="Profile Logo">
+            </div>
+            <div class="profile-right">
+                <div class="about-me" id="aboutMeText">Loading profile...</div>
+
+                <!-- Instagram Section -->
+                <div class="instagram-section">
+                    <a id="instagramLink" class="instagram-link" href="#" target="_blank" rel="noopener noreferrer">
+                        <img id="instagramIcon" src="" alt="Instagram Profile">
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PORTFOLIO GALLERY SECTION -->
+        <h2 class="gallery-title">Portfolio Gallery</h2>
+        <div class="portfolio-gallery" id="portfolioGallery">
+            <!-- Thumbnails will be injected here dynamically -->
+        </div>
+
+    </div>
+
+    <!-- Firebase Script -->
+    <script type="module">
+        import {
+            initializeApp
+        } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8Pa8_4gF7beft1oU0mulKWVwNsBk9DqI",
+            authDomain: "portfolio-33d3d.firebaseapp.com",
+            databaseURL: "https://portfolio-33d3d-default-rtdb.firebaseio.com",
+            projectId: "portfolio-33d3d",
+            storageBucket: "portfolio-33d3d.firebasestorage.app",
+            messagingSenderId: "235775545660",
+            appId: "1:235775545660:web:e87880d1c9fac715c50e39"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Fetch Profile Data
+        const profileRef = ref(db, 'profile');
+        onValue(profileRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                // Load Logo
+                const logoImg = document.getElementById('profileLogo');
+                if (data.logo) {
+                    logoImg.src = data.logo;
+                    logoImg.style.display = 'block';
+                }
+
+                // Load About Me text
+                const aboutText = document.getElementById('aboutMeText');
+                if (data.about) {
+                    aboutText.textContent = data.about;
+                } else {
+                    aboutText.textContent = '';
+                }
+
+                // Load Instagram Icon & Link
+                const instaIcon = document.getElementById('instagramIcon');
+                const instaLink = document.getElementById('instagramLink');
+                if (data.instagram_icon && data.instagram_link) {
+                    instaIcon.src = data.instagram_icon;
+                    instaIcon.style.display = 'block';
+                    instaLink.href = data.instagram_link;
+                } else {
+                    instaIcon.style.display = 'none';
+                }
+            }
+        });
+
+        // Fetch Portfolio Thumbnails Data
+        const thumbnailsRef = ref(db, 'thumbnails');
+        onValue(thumbnailsRef, (snapshot) => {
+            const galleryContainer = document.getElementById('portfolioGallery');
+            galleryContainer.innerHTML = ''; // Clear loading state
+
+            snapshot.forEach((childSnapshot) => {
+                const data = childSnapshot.val();
+
+                if (data.image) {
+                    // Create Gallery Item Wrapper
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'gallery-item';
+
+                    // Create Image Element
+                    const imgEl = document.createElement('img');
+                    imgEl.src = data.image;
+                    imgEl.alt = 'Portfolio Thumbnail';
+
+                    // Append
+                    itemDiv.appendChild(imgEl);
+                    galleryContainer.appendChild(itemDiv);
+                }
+            });
+
+            if (galleryContainer.innerHTML === '') {
+                galleryContainer.innerHTML = '<p style="text-align:center; width:100%; color:#6B7280; grid-column: 1 / -1;">No portfolio items to display.</p>';
+            }
+        });
+    </script>
+</body>
+
+</html>
